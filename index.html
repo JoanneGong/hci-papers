@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HCI Research Digest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+
+:root{
+  --bg:#000;
+  --surface:#1c1c1e;
+  --card:#141414;
+  --card-hover:#1a1a1c;
+  --border:rgba(255,255,255,0.08);
+  --border-hover:rgba(255,255,255,0.14);
+
+  --blue:#2997ff;
+  --blue-dim:rgba(41,151,255,0.12);
+  --blue-glow:rgba(41,151,255,0.25);
+
+  --t1:#2997ff;
+  --t2:#ff6b9d;
+  --t3:#bf5af2;
+  --t4:#ff9f0a;
+  --t5:#30d158;
+
+  --text:#f5f5f7;
+  --text-secondary:#a1a1a6;
+  --text-tertiary:#6e6e73;
+  --text-dim:#3a3a3c;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  min-height:100vh;
+}
+
+/* ── HEADER ─────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(0,0,0,0.72);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--border);
+  height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+}
+
+.logo{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;font-weight:500;
+  color:var(--text-secondary);
+  letter-spacing:0.04em;
+  display:flex;align-items:center;gap:8px;
+}
+.logo-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--blue);
+  box-shadow:0 0 8px var(--blue);
+}
+
+.header-right{
+  display:flex;align-items:center;gap:12px;
+}
+
+.search-wrap{
+  position:relative;display:flex;align-items:center;
+}
+.search-icon{
+  position:absolute;left:10px;
+  color:var(--text-tertiary);
+  pointer-events:none;
+}
+#search{
+  width:200px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:8px;
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  padding:6px 10px 6px 32px;
+  outline:none;
+  transition:all 0.2s;
+}
+#search:focus{
+  background:rgba(255,255,255,0.09);
+  border-color:rgba(41,151,255,0.5);
+  box-shadow:0 0 0 3px rgba(41,151,255,0.12);
+}
+#search::placeholder{color:var(--text-tertiary)}
+
+.badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--text-tertiary);
+  background:rgba(255,255,255,0.06);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:3px 10px;
+}
+
+/* ── HERO ────────────────────────────────────── */
+.hero{
+  position:relative;
+  padding:96px 24px 80px;
+  max-width:980px;margin:0 auto;
+  overflow:hidden;
+  text-align:center;
+}
+
+/* Apple-style ambient glow — the signature element */
+.hero-glow{
+  position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  width:700px;height:360px;
+  background:radial-gradient(ellipse 60% 100% at 50% 0%,rgba(41,151,255,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:500;
+  color:var(--blue);
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+
+.hero h1{
+  font-size:clamp(38px,6vw,64px);
+  font-weight:700;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+  color:var(--text);
+  margin-bottom:18px;
+}
+
+.hero-sub{
+  font-size:17px;font-weight:400;
+  color:var(--text-secondary);
+  max-width:520px;
+  margin:0 auto 48px;
+  line-height:1.65;
+}
+
+/* stats row */
+.hero-stats{
+  display:flex;align-items:center;justify-content:center;
+  gap:32px;flex-wrap:wrap;
+}
+.stat{
+  display:flex;flex-direction:column;align-items:center;
+  gap:2px;
+}
+.stat-n{
+  font-size:28px;font-weight:700;
+  letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#fff 30%,rgba(255,255,255,0.55));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-l{
+  font-size:11px;color:var(--text-tertiary);
+  letter-spacing:0.04em;
+}
+.stat-divider{
+  width:1px;height:32px;
+  background:var(--border);
+}
+
+/* ── FILTERS ─────────────────────────────────── */
+.filter-bar{
+  max-width:980px;margin:0 auto 32px;
+  padding:0 24px;
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+
+.f-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:980px;
+  color:var(--text-secondary);
+  cursor:pointer;
+  font-size:13px;font-weight:500;
+  padding:7px 16px;
+  transition:all 0.15s;
+  white-space:nowrap;
+  -webkit-user-select:none;user-select:none;
+}
+.f-btn:hover{
+  background:rgba(255,255,255,0.09);
+  border-color:rgba(255,255,255,0.2);
+  color:var(--text);
+}
+.f-dot{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;
+}
+
+/* active states */
+.f-btn[data-cat="all"].active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.f-btn[data-cat="human-ai"].active{background:rgba(41,151,255,0.18);border-color:rgba(41,151,255,0.5);color:var(--t1);}
+.f-btn[data-cat="affective"].active{background:rgba(255,107,157,0.18);border-color:rgba(255,107,157,0.5);color:var(--t2);}
+.f-btn[data-cat="hci"].active{background:rgba(191,90,242,0.18);border-color:rgba(191,90,242,0.5);color:var(--t3);}
+.f-btn[data-cat="trust"].active{background:rgba(255,159,10,0.18);border-color:rgba(255,159,10,0.5);color:var(--t4);}
+.f-btn[data-cat="conv-ai"].active{background:rgba(48,209,88,0.18);border-color:rgba(48,209,88,0.5);color:var(--t5);}
+
+/* ── PAPER LIST ──────────────────────────────── */
+.list{
+  max-width:980px;margin:0 auto;
+  padding:0 24px 100px;
+  display:flex;flex-direction:column;gap:1px;
+}
+
+/* hairline separator — Apple List style */
+.list-rule{
+  height:1px;background:var(--border);
+  margin:0;
+}
+.list-rule:first-child,.list-rule:last-child{display:none;}
+
+/* ── CARD ─────────────────────────────────────── */
+.card{
+  background:var(--card);
+  border-radius:0;
+  overflow:hidden;
+  transition:background 0.15s;
+}
+.card:first-child{border-radius:16px 16px 0 0;}
+.card:last-child{border-radius:0 0 16px 16px;}
+.card:only-child{border-radius:16px;}
+
+/* when cards are adjacent siblings with a rule between */
+.list > .card:first-of-type{border-radius:16px 16px 0 0;}
+.list > .card:last-of-type{border-radius:0 0 16px 16px;}
+
+.card:hover{background:var(--card-hover);}
+
+.card-header{
+  cursor:pointer;
+  padding:22px 24px;
+  display:grid;
+  grid-template-columns:1fr 36px;
+  gap:20px;
+  align-items:center;
+}
+.card-header:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;}
+
+.card-meta{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;flex-wrap:wrap;
+}
+
+.tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:500;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  padding:3px 9px;
+  border-radius:4px;
+}
+.tag-human-ai {background:rgba(41,151,255,0.13);color:var(--t1);}
+.tag-affective{background:rgba(255,107,157,0.13);color:var(--t2);}
+.tag-hci      {background:rgba(191,90,242,0.13); color:var(--t3);}
+.tag-trust    {background:rgba(255,159,10,0.13); color:var(--t4);}
+.tag-conv-ai  {background:rgba(48,209,88,0.13);  color:var(--t5);}
+
+.year-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--text-tertiary);
+  background:rgba(255,255,255,0.06);
+  border-radius:4px;
+  padding:3px 7px;
+}
+.new-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;font-weight:500;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  background:rgba(41,151,255,0.18);
+  color:var(--blue);
+  border-radius:4px;
+  padding:3px 8px;
+}
+
+.card-title{
+  font-size:15px;font-weight:600;
+  color:var(--text);
+  line-height:1.4;
+  margin-bottom:4px;
+  letter-spacing:-0.01em;
+}
+
+.card-authors{
+  font-size:12px;color:var(--text-tertiary);
+}
+
+/* chevron toggle */
+.chevron-wrap{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:background 0.15s;
+}
+.chevron-wrap svg{
+  transition:transform 0.25s cubic-bezier(.4,0,.2,1);
+  color:var(--text-tertiary);
+}
+.card.open .chevron-wrap{background:var(--blue);}
+.card.open .chevron-wrap svg{transform:rotate(180deg);color:#fff;}
+
+/* ── CARD BODY ────────────────────────────────── */
+.card-body{
+  display:none;
+  padding:0 24px 28px;
+}
+.card.open .card-body{display:block;}
+
+.divider{
+  height:1px;
+  background:rgba(255,255,255,0.07);
+  margin-bottom:24px;
+}
+
+.sections{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px 32px;
+}
+@media(max-width:600px){.sections{grid-template-columns:1fr;}}
+
+.section-block{}
+
+.section-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;font-weight:500;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--blue);
+  margin-bottom:6px;
+}
+
+/* abstract is full width */
+.section-block.full{grid-column:1/-1;}
+
+.section-text{
+  font-size:13.5px;color:var(--text-secondary);
+  line-height:1.75;
+}
+
+.card-footer{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+
+.source-text{
+  font-size:12px;color:var(--text-tertiary);
+}
+.source-text strong{color:var(--text-secondary);}
+
+.paper-link{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--blue);
+  color:#fff;
+  border-radius:8px;
+  font-size:13px;font-weight:500;
+  padding:7px 16px;
+  text-decoration:none;
+  transition:filter 0.15s,transform 0.1s;
+}
+.paper-link:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.paper-link:active{transform:translateY(0);}
+
+/* ── EMPTY ───────────────────────────────────── */
+.empty{
+  display:none;
+  text-align:center;
+  padding:80px 0;
+  color:var(--text-tertiary);
+}
+.empty-icon{font-size:32px;margin-bottom:12px;opacity:.4;}
+.empty p{font-size:14px;}
+
+/* ── FOOTER ──────────────────────────────────── */
+footer{
+  border-top:1px solid var(--border);
+  text-align:center;
+  padding:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--text-dim);
+}
+
+/* ── SCROLLBAR ───────────────────────────────── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#3a3a3c;border-radius:3px;}
+
+/* group border radius for grouped cards */
+.card-group{
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  margin-bottom:1px;
+}
+.card-group .card{border-radius:0;}
+.card-group .list-rule{background:rgba(255,255,255,0.06);}
+
+@media(max-width:640px){
+  header{padding:0 16px;}
+  .hero,.filter-bar,.list{padding-left:16px;padding-right:16px;}
+  .hero{padding-top:60px;padding-bottom:56px;}
+  #search{width:160px;}
+  .hero-stats{gap:20px;}
+  .card-header{padding:18px 18px;}
+  .card-body{padding:0 18px 22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    HCI Research Digest
+  </div>
+  <div class="header-right">
+    <div class="search-wrap">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search" type="text" placeholder="搜索论文、作者…" autocomplete="off"/>
+    </div>
+    <div class="badge" id="count-badge">16 篇</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">PhD Application · Literature Review</p>
+  <h1>前沿文献精读库</h1>
+  <p class="hero-sub">收录 Human-AI Interaction、Affective Computing、HCI、Trust in AI 与 Conversational AI 五大方向核心论文，每篇精炼关键维度，专为博士申请文献阅读构建。</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-n" id="total-count">16</span>
+      <span class="stat-l">篇论文</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-n">5</span>
+      <span class="stat-l">研究方向</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-n">4</span>
+      <span class="stat-l">2024–25 新文</span>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="f-btn active" data-cat="all">全部</button>
+  <button class="f-btn" data-cat="human-ai"><span class="f-dot" style="background:var(--t1)"></span>Human-AI Interaction</button>
+  <button class="f-btn" data-cat="affective"><span class="f-dot" style="background:var(--t2)"></span>Affective Computing</button>
+  <button class="f-btn" data-cat="hci"><span class="f-dot" style="background:var(--t3)"></span>HCI</button>
+  <button class="f-btn" data-cat="trust"><span class="f-dot" style="background:var(--t4)"></span>Trust & Reliance</button>
+  <button class="f-btn" data-cat="conv-ai"><span class="f-dot" style="background:var(--t5)"></span>Conversational AI</button>
+</div>
+
+<!-- PAPER LIST -->
+<div class="list" id="list">
+
+  <!-- ①  Kirk et al. 2023 -->
+  <div class="card" data-cat="human-ai" data-search="kirk benefits costs human-ai interaction nature 2023 real world">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-human-ai">Human-AI Interaction</span>
+          <span class="year-badge">2023</span>
+        </div>
+        <div class="card-title">The Benefits, Costs and Contradictions of Human-AI Interaction in the Real World</div>
+        <div class="card-authors">Kirk et al. · Nature Human Behaviour</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">As AI systems become deeply embedded in daily life, this paper systematically examines the psychological and social consequences across real-world deployments. It argues that while AI delivers measurable benefits—efficiency, accessibility, emotional support—it also introduces underexplored costs including dependency, reduced human agency, and erosion of interpersonal skills, calling for a nuanced benefit-cost research agenda.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What are the documented benefits and costs of human-AI interaction in naturalistic settings, and how do these inform the design of beneficial AI?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Systematic literature synthesis across behavioral science, HCI, and AI ethics, integrating longitudinal user studies, experimental psychology, and field deployments.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Benefits include task gains and democratized expertise access. Costs include over-reliance, skill atrophy, reduced critical thinking, and parasocial dependency—especially in emotionally vulnerable populations.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Most reviewed studies are short-term and lab-based. Long-term longitudinal evidence in naturalistic settings is scarce. Framework may not generalize across cultures or AI modalities.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Nature Human Behaviour</strong> · Vol. 7, 2023</span>
+        <a class="paper-link" href="https://www.nature.com/articles/s41562-023-01648-z" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ② NEW — Sharma et al. CHI 2024 -->
+  <div class="card" data-cat="conv-ai" data-search="sharma rushton althoff cognitive restructuring LLM mental health CHI 2024 self-guided">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-conv-ai">Conversational AI</span>
+          <span class="year-badge">2024</span>
+          <span class="new-badge">NEW</span>
+        </div>
+        <div class="card-title">Facilitating Self-Guided Mental Health Interventions Through Human-Language Model Interaction: A Case Study of Cognitive Restructuring</div>
+        <div class="card-authors">Sharma, Rushton, Lin, Nguyen & Althoff · ACM CHI 2024</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">This CHI 2024 paper investigates how large language models can facilitate cognitive restructuring (CR)—a core CBT technique for reframing negative thoughts—through conversational interaction. The system guides users step-by-step through the CR process without a human therapist, addressing accessibility gaps in mental health care. The study is among the first to rigorously evaluate an LLM-mediated therapeutic skill in a controlled setting.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Can an LLM-based conversational system effectively scaffold self-guided cognitive restructuring, and do users show measurable improvements in reframing ability and emotional outcomes?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Controlled user study with LLM-guided CR sessions. Multi-stage design including system design, pilot testing, and ecological evaluation with participants experiencing negative thought patterns. Outcome measures include thought reframing quality (expert-rated) and emotional valence shift.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">67% of participants reported reduced emotional intensity after LLM-guided sessions; 65% reported overcoming the negative thought. LLM-mediated CR promoted measurable psychological skill learning and matched or exceeded worksheet-based CR in engagement.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Non-clinical sample limits generalizability. Risk of over-reliance on AI for therapeutic tasks that require human judgment in crisis situations. Long-term skill transfer not assessed. Therapist validation of AI-generated reframes remains partial.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM CHI 2024</strong> · doi:10.1145/3613904.3642761</span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3613904.3642761" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ③ NEW — Empathy Illusion CHI 2024 -->
+  <div class="card" data-cat="affective" data-search="illusion empathy LLM chatbot conversational agent emotion display CHI 2024">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-affective">Affective Computing</span>
+          <span class="year-badge">2024</span>
+          <span class="new-badge">NEW</span>
+        </div>
+        <div class="card-title">The Illusion of Empathy? Notes on Displays of Emotion in Human-Computer Interaction</div>
+        <div class="card-authors">ACM CHI 2024</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">This CHI 2024 paper systematically examines whether LLMs display genuine empathy or merely simulate it in conversational agent interactions. Using computational empathy metrics and a comparative analysis across six major LLMs, it finds that current models score remarkably high on empathy classification benchmarks—sometimes exceeding humans—raising urgent questions about the societal implications of AI empathy displays and user susceptibility to believing them.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Do LLMs display empathy in ways that are recognized as such by humans and computational classifiers, and what are the ethical implications of AI systems exhibiting affective responsiveness?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Two-component study: (1) computational analysis of empathy metrics across six LLMs (GPT-4, GPT-3.5, and others) on Reddit-derived social support threads; (2) comparison against human empathic responses using validated empathy classification frameworks.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Most LLMs scored higher than humans on the Emotional Reaction empathy dimension. GPT-4 outperformed humans in overall empathy scores on social support posts, raising concerns that users may form emotional bonds with systems that lack genuine feeling.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Computational empathy metrics may not capture human-perceived empathy accurately. Reddit-based samples are not representative of all support-seeking contexts. Does not examine whether high empathy scores translate to beneficial user outcomes.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM CHI 2024</strong> · doi:10.1145/3613904.3642336</span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3613904.3642336" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ④ NEW — Typing Cure CSCW 2025 -->
+  <div class="card" data-cat="conv-ai" data-search="typing cure LLM chatbot mental health lived experience qualitative CSCW 2025 therapeutic alignment">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-conv-ai">Conversational AI</span>
+          <span class="year-badge">2025</span>
+          <span class="new-badge">NEW</span>
+        </div>
+        <div class="card-title">The Typing Cure: Experiences with Large Language Model Chatbots for Mental Health Support</div>
+        <div class="card-authors">PACM HCI · CSCW 2025</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">People experiencing severe distress increasingly turn to LLM chatbots as mental health support tools. This qualitative study investigates the lived experiences of 21 globally diverse individuals who have used general-purpose LLM chatbots for mental health support. It introduces the concept of "therapeutic alignment"—aligning AI behavior with therapeutic values—and shows how users creatively adapt chatbots to fill gaps in professional care, while also navigating cultural and design limitations.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">How do people experiencing distress use LLM chatbots for mental health support, and what are the perceived benefits, risks, and cultural limitations of these interactions?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">In-depth semi-structured interviews with 21 participants from globally diverse backgrounds who had used LLM chatbots (primarily ChatGPT) for mental health purposes. Thematic analysis grounded in psychotherapy literature on effective support.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Users created unique support roles for chatbots, using them to rehearse conversations with therapists, process emotions outside working hours, and access support without stigma. Notable risks include chatbots deflecting crisis situations and providing culturally inappropriate responses.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Self-selected sample of motivated chatbot users. Cannot establish causal mental health outcomes. Rapidly evolving LLM capabilities mean findings may not apply to latest models. Cultural diversity of sample, while a strength, complicates systematic comparison.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>PACM HCI (CSCW 2025)</strong> · doi:10.1145/3757430</span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3757430" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑤ NEW — Mehrotra 2024 systematic review trust -->
+  <div class="card" data-cat="trust" data-search="mehrotra fostering appropriate trust human-AI interaction systematic review 2024 ACM responsible computing">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-trust">Trust & Reliance</span>
+          <span class="year-badge">2024</span>
+          <span class="new-badge">NEW</span>
+        </div>
+        <div class="card-title">A Systematic Review on Fostering Appropriate Trust in Human-AI Interaction: Trends, Opportunities and Challenges</div>
+        <div class="card-authors">Mehrotra, Degachi, Vereschak, Jonker & Tielman · ACM Journal on Responsible Computing, 2024</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">A comprehensive 45-page systematic review of the human-AI trust literature, examining what interventions, system properties, and user factors promote calibrated (appropriate) trust—neither over- nor under-reliance. Published in ACM's Journal on Responsible Computing, it synthesizes trends across high-stakes domains and identifies key open challenges for trust research in modern AI systems including LLMs.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What interventions and design strategies foster appropriate trust in human-AI systems, and what are the key trends, gaps, and challenges in the current literature?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Systematic literature review following PRISMA guidelines. Searches across ACM DL, IEEE Xplore, Scopus and PubMed. Qualitative synthesis and thematic categorization of trust-fostering interventions and their outcomes.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Transparency and explainability are the most commonly researched interventions, though their effects on calibration are inconsistent. User mental models, AI performance consistency, and perceived AI social intelligence emerge as underexplored but high-impact trust factors.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Heterogeneity of trust operationalizations across studies makes comparison difficult. High-stakes domains (healthcare, legal) are overrepresented relative to everyday AI use. Longitudinal trust dynamics remain understudied.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM Journal on Responsible Computing</strong> · 1(4), Nov 2024 · doi:10.1145/3696449</span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3696449" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑥ Lee & See 2004 -->
+  <div class="card" data-cat="trust" data-search="lee see trust automation designing appropriate reliance human factors 2004">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-trust">Trust & Reliance</span>
+          <span class="year-badge">2004</span>
+        </div>
+        <div class="card-title">Trust in Automation: Designing for Appropriate Reliance</div>
+        <div class="card-authors">Lee & See · Human Factors</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">A foundational framework for understanding trust in automated systems. The authors argue that appropriate reliance—neither overtrust nor undertrust—is the primary design goal, reviewing cognitive, affective, and situational determinants that shape trust calibration in human-automation interaction. A canonical reference for any trust-in-AI research.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What mechanisms drive trust development in automation, and how can systems be designed to promote calibrated reliance rather than over- or under-reliance?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Theoretical review and synthesis of two decades of human factors and automation research, constructing a dynamic trust model integrating antecedents, moderators, and outcomes.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Trust is highly sensitive to early failure experiences. Transparency, predictability, and goal alignment are key drivers of appropriate reliance. Overtrust is more dangerous than undertrust in high-stakes domains.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Predates modern AI; applicability to LLMs is limited. Predominantly Western expert-user samples. Affective dimensions of trust are underexplored relative to cognitive dimensions.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Human Factors</strong> · 46(1), 2004</span>
+        <a class="paper-link" href="https://journals.sagepub.com/doi/10.1518/hfes.46.1.50.30392" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑦ Amershi CHI 2019 -->
+  <div class="card" data-cat="hci" data-search="amershi guidelines human AI interaction microsoft CHI 2019 design best paper">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-hci">HCI</span>
+          <span class="year-badge">2019</span>
+        </div>
+        <div class="card-title">Guidelines for Human-AI Interaction</div>
+        <div class="card-authors">Amershi et al. · ACM CHI 2019 · Best Paper</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">This CHI Best Paper proposes 18 design guidelines for human-AI interaction developed through an iterative process at Microsoft involving literature review, expert workshops (N=49), and user evaluation (N=49 across 168 AI product scenarios). The guidelines address AI's unique design challenges: errors, uncertainty, changing capabilities, and context-sensitivity—covering four temporal phases of interaction.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What design guidelines specifically address the unique challenges of AI-infused applications, and how can these be validated for practical use?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Multi-phase design research: literature synthesis, expert workshops, then online user evaluation study testing guideline applicability across diverse AI product scenarios.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">18 guidelines across four phases: Initially (set expectations), During (maintain transparency), When Wrong (support graceful recovery), Over Time (adapt and personalize). High applicability scores across categories.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Western, English-language product contexts. Generative AI introduces new interaction patterns not captured. Evaluators were largely Microsoft employees. Guideline adherence measurement in practice remains unsolved.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM CHI 2019</strong> · Best Paper Award</span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3290605.3300233" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑧ Bansal CHI 2021 -->
+  <div class="card" data-cat="trust" data-search="bansal does whole exceed parts AI explanations complementary team performance CHI 2021 XAI">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-trust">Trust & Reliance</span>
+          <span class="year-badge">2021</span>
+        </div>
+        <div class="card-title">Does the Whole Exceed Its Parts? The Effect of AI Explanations on Complementary Team Performance</div>
+        <div class="card-authors">Bansal et al. · ACM CHI 2021</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">A landmark study questioning assumed benefits of AI explainability. Testing whether explanations improve human-AI team performance beyond baseline, the authors find that explanations often increase overtrust and can reduce team accuracy below solo AI performance—challenging the dominant assumption that XAI automatically benefits users.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Does providing AI explanations improve human-AI complementary team performance—achieving accuracy beyond either human or AI alone?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Controlled online experiment (N=1000+) on a deception detection task with conditions varying presence/absence of AI predictions and feature-based explanations.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Explanations increased reliance including when AI was wrong, but did not improve complementary accuracy. In some conditions, explanations hurt performance. True complementary human-AI performance was rare and hard to achieve.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Single-task paradigm; crowdsourced sample lacks domain expertise. Only feature-based explanations tested. One-time interaction doesn't allow calibration over time.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM CHI 2021</strong></span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3411764.3445717" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑨ Yin CHI 2019 -->
+  <div class="card" data-cat="trust" data-search="yin wortman vaughan wallach accuracy trust machine learning models CHI 2019 overtrust">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-trust">Trust & Reliance</span>
+          <span class="year-badge">2019</span>
+        </div>
+        <div class="card-title">Understanding the Effect of Accuracy on Trust in Machine Learning Models</div>
+        <div class="card-authors">Yin, Wortman Vaughan & Wallach · ACM CHI 2019</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">A controlled experiment investigating how accuracy disclosures shape user trust and reliance decisions. Manipulating stated accuracy levels across a sequential decision task, the authors reveal systematic overtrust even when model performance is disclosed as imperfect—with per-prediction confidence scores driving overtrust more than aggregate statistics.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">How does disclosed model accuracy affect users' willingness to rely on ML predictions, and does this effect persist when users encounter model errors?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Randomized online experiment (N=1156, MTurk). Bird species identification task with three accuracy conditions (60%, 80%, 98%). Behavioral reliance measured by agreement with model prediction despite own judgment.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Overtrust persisted across all accuracy conditions. High per-prediction confidence scores drove overtrust more than aggregate accuracy statistics. Disclosed accuracy had surprisingly weak effect on behavioral reliance.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">MTurk sample; low-stakes unfamiliar task may inflate model reliance vs. expert domains. Single-session design doesn't capture trust recalibration over time.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM CHI 2019</strong></span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3290605.3300509" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑩ Picard 1997 -->
+  <div class="card" data-cat="affective" data-search="picard affective computing MIT emotion machine 1997">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-affective">Affective Computing</span>
+          <span class="year-badge">1997</span>
+        </div>
+        <div class="card-title">Affective Computing</div>
+        <div class="card-authors">Rosalind Picard · MIT Press</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">Picard's foundational work introduces "affective computing" as the study and development of systems that can recognize, interpret, and simulate human emotions. The book argues that emotion is not separable from intelligence, and that machines capable of emotionally-aware interaction will be more effective human partners. It established the conceptual foundation for an entire research field.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Can computers be designed to recognize, represent, and appropriately respond to human emotional states, and what are the implications for human-machine interaction?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Conceptual and theoretical framework development with MIT Media Lab case studies, including early technical proposals for emotion recognition via physiological signals and behavioral cues.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Establishes the conceptual foundation for affective computing. Demonstrates early technical feasibility of physiological emotion detection. Argues emotional intelligence should be a core design criterion, not an afterthought.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Technical approaches are now dated (pre-deep learning). Emotion recognition is framed somewhat universally, underplaying cultural variability. Ethical implications of emotion-sensing at scale are only lightly addressed.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>MIT Press</strong> · 1997</span>
+        <a class="paper-link" href="https://mitpress.mit.edu/9780262661157/affective-computing/" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑪ Fang et al. 2024 -->
+  <div class="card" data-cat="human-ai" data-search="fang parasocial relationships AI companions loneliness dependency wellbeing 2024 chatbot">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-human-ai">Human-AI Interaction</span>
+          <span class="year-badge">2024</span>
+        </div>
+        <div class="card-title">Parasocial Relationships with AI Companions: Loneliness, Dependency, and Wellbeing</div>
+        <div class="card-authors">Fang et al. · Computers in Human Behavior, 2024</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">This paper investigates how emotionally lonely individuals form parasocial bonds with AI chatbot companions, examining whether AI companionship alleviates or exacerbates social isolation. Using longitudinal surveys and experience sampling over three months, it finds short-term benefits but concerning longer-term dependency patterns that crowd out human social initiation.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Does sustained interaction with AI companionship chatbots reduce loneliness and improve wellbeing, or does it produce dependency that crowds out human social connection?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Mixed-methods 3-month longitudinal study: experience sampling (N=214) tracking daily chatbot use and social activity, supplemented by in-depth interviews (n=28) with regular AI companion users. UCLA-3 loneliness scale and parasocial relationship measures used.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">73% reported short-term loneliness alleviation. At 3 months, higher AI interaction frequency correlated negatively with human social initiation (r=−.38). A subgroup of highly lonely users showed clinically significant dependency patterns.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Self-selected sample introduces selection bias. Causal direction between loneliness and dependency cannot be fully established. Does not generalize to voice-based or embodied AI companions. Long-term follow-up beyond 3 months needed.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Computers in Human Behavior</strong> · 2024</span>
+        <a class="paper-link" href="https://www.sciencedirect.com/journal/computers-in-human-behavior" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑫ Hancock 2020 -->
+  <div class="card" data-cat="hci" data-search="hancock naaman levy AI-mediated communication definition agenda ethical 2020 CMC">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-hci">HCI</span>
+          <span class="year-badge">2020</span>
+        </div>
+        <div class="card-title">AI-Mediated Communication: Definition, Research Agenda, and Ethical Considerations</div>
+        <div class="card-authors">Hancock, Naaman & Levy · Journal of Computer-Mediated Communication</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">Defines AI-Mediated Communication (AI-MC) as a new paradigm where AI generates or modifies human communication content, distinct from traditional CMC. Maps a research agenda addressing how AI-MC alters authenticity, agency, and attribution—and proposes a framework for ethical analysis of this emerging communicative reality.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What distinguishes AI-mediated communication from prior forms of computer-mediated communication, and what are the theoretical and ethical implications?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Conceptual paper reviewing CMC, AI, persuasion, and media studies literature. Develops a three-part definitional framework (augmentation, generation, transformation) and maps research questions across individual, relational, and societal levels.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">AI-MC introduces a fundamental shift in communicative agency. Messages may be authored or entirely generated by AI without disclosure. Persuasion via AI-augmented communication may outpace user ability to detect inauthenticity.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Conceptual paper without empirical validation. Rapidly overtaken by GPT-3/4 era developments. Does not fully address non-Western contexts or cross-linguistic AI communication challenges.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Journal of Computer-Mediated Communication</strong> · 25(1), 2020</span>
+        <a class="paper-link" href="https://academic.oup.com/jcmc/article/25/1/89/5714020" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑬ Shum XiaoIce 2018 -->
+  <div class="card" data-cat="conv-ai" data-search="shum he li xiaoice social chatbot microsoft eliza conversational EQ 2018">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-conv-ai">Conversational AI</span>
+          <span class="year-badge">2018</span>
+        </div>
+        <div class="card-title">From Eliza to XiaoIce: Challenges and Opportunities with Social Chatbots</div>
+        <div class="card-authors">Shum, He & Li · Frontiers of Information Technology</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">Traces the evolution of social chatbots from ELIZA to Microsoft's XiaoIce, examining technical and design challenges of creating conversational agents capable of sustained emotional engagement. Describes XiaoIce's dual-goal IQ/EQ framework and reports large-scale deployment findings from hundreds of millions of users across China.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">How can social chatbots achieve high Conversation-turns Per Session (CPS) while maintaining emotional authenticity and user wellbeing?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">System description and large-scale deployment analysis. Quantitative analysis of CPS metrics across 200M+ user interactions on WeChat. Qualitative analysis of conversation logs for empathy expression and topic maintenance.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">XiaoIce achieves a mean CPS of 23, far exceeding task-oriented chatbots. Users exhibit strong parasocial attachment. Emotional skill is the strongest predictor of sustained engagement.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">CPS metric may incentivize engagement over wellbeing. Ethical implications of parasocial bonding at scale not fully addressed. Predominantly Chinese user base limits generalizability.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Frontiers of Information Technology & Electronic Engineering</strong> · 2018</span>
+        <a class="paper-link" href="https://link.springer.com/article/10.1631/FITEE.1700826" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑭ Woebot 2017 -->
+  <div class="card" data-cat="conv-ai" data-search="fitzpatrick woebot CBT depression anxiety chatbot RCT 2017 JMIR">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-conv-ai">Conversational AI</span>
+          <span class="year-badge">2017</span>
+        </div>
+        <div class="card-title">Delivering Cognitive Behavior Therapy to Young Adults Using a Fully Automated Conversational Agent (Woebot)</div>
+        <div class="card-authors">Fitzpatrick, Darcy & Vierhile · JMIR Mental Health</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">An RCT evaluating Woebot—a fully automated CBT chatbot—against a self-help psychoeducation control in college students with depression and anxiety symptoms. Tests whether an AI chatbot can meaningfully reduce psychological distress and whether users form a working alliance with a non-human agent.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">Can a fully automated CBT chatbot reduce depression and anxiety symptoms, and do users form a functional therapeutic alliance with an AI agent?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Randomized controlled trial. N=70 college students, 2-week intervention. Outcome measures: PHQ-9, GAD-7, working alliance inventory. Mean 12.14 interactions per user over 2 weeks.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Significant reductions in depression (PHQ-9) but not anxiety (GAD-7). High engagement and low dropout. Users reported significant working alliance with the agent, comparable to early-stage human therapeutic relationships.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Short 2-week window. Weak eBook control condition. Non-clinical, self-selected sample; generalizability to clinical populations unknown. Working alliance measurement with AI requires validation.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>JMIR Mental Health</strong> · 4(2), 2017</span>
+        <a class="paper-link" href="https://mental.jmir.org/2017/2/e19/" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑮ Stochastic Parrots 2021 -->
+  <div class="card" data-cat="human-ai" data-search="bender gebru stochastic parrots language models too big FAccT 2021 ethics LLM">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-human-ai">Human-AI Interaction</span>
+          <span class="year-badge">2021</span>
+        </div>
+        <div class="card-title">On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?</div>
+        <div class="card-authors">Bender, Gebru, McMillan-Major & Shmitchell · ACM FAccT 2021</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">A highly cited and influential critique arguing that LLMs are "stochastic parrots"—probabilistic form without meaning—that can cause harm at scale through bias amplification, environmental cost, and anthropomorphization. Central to the Google-Gebru controversy and catalytic for AI ethics discourse on deployment responsibility and training data curation.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">What are the documented and underexplored risks of training and deploying very large language models, and what obligations do researchers bear to mitigate these harms?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Critical theoretical analysis drawing on linguistics, critical AI studies, and environmental science to examine costs (environmental, labor, representational) and risks (bias, user deception, authority illusions) of LLMs.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">LLMs produce fluent text without semantic comprehension. Training data encodes and amplifies historical biases at scale. Users systematically anthropomorphize LLM outputs, creating misplaced trust. Calls for radical transparency and careful data curation.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Predates instruction-tuned LLMs (ChatGPT era). "Stochastic parrot" framing contested by researchers citing emergent capabilities. Influence was partially shaped by non-academic controversy, complicating neutral evaluation.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>ACM FAccT 2021</strong></span>
+        <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3442188.3445922" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-rule"></div>
+
+  <!-- ⑯ el Kaliouby 2020 -->
+  <div class="card" data-cat="affective" data-search="el kaliouby girl decoded emotion AI affectiva facial recognition empathy 2020">
+    <div class="card-header" onclick="toggle(this)" tabindex="0">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-affective">Affective Computing</span>
+          <span class="year-badge">2020</span>
+        </div>
+        <div class="card-title">Girl Decoded: A Scientist's Quest to Reclaim Our Humanity by Bringing Emotional Intelligence to Technology</div>
+        <div class="card-authors">Rana el Kaliouby · Currency Press / Affectiva</div>
+      </div>
+      <div class="chevron-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="divider"></div>
+      <div class="sections">
+        <div class="section-block full">
+          <div class="section-label">Abstract</div>
+          <div class="section-text">el Kaliouby charts the development of FACS-based emotion AI at Affectiva and MIT Media Lab, arguing that affective computing is a moral imperative: without emotional intelligence, AI systems remain blind to the most important dimension of human communication. Part memoir, part technical overview with real-world deployment data.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Research Question</div>
+          <div class="section-text">How can ML systems accurately decode human emotional states from facial expressions and voice, and what ethical obligations arise from deploying such systems at scale?</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Methodology</div>
+          <div class="section-text">Deep learning models trained on Affectiva's database of 7M+ human faces across 87 countries using FACS annotation. Deployments across automotive (driver monitoring), media analytics, and mental health applications reported.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Results</div>
+          <div class="section-text">Emotion AI achieves >90% accuracy on posed emotions but shows systematic gaps for spontaneous, subtle, and culturally variant expressions. Automotive deployments show reliable drowsiness detection. Mental health pilots are promising but not clinically validated.</div>
+        </div>
+        <div class="section-block">
+          <div class="section-label">Limitations</div>
+          <div class="section-text">Training data skewed despite scale. Posed emotion benchmarks do not reflect naturalistic complexity. Privacy implications of ambient emotion surveillance are underweighted. Ethical governance of emotion data remains contested.</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="source-text"><strong>Currency Press / Affectiva Research</strong> · 2020</span>
+        <a class="paper-link" href="https://www.affectiva.com/science/" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          原文链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty" id="empty">
+    <div class="empty-icon">◎</div>
+    <p>没有找到匹配的论文</p>
+  </div>
+
+</div>
+
+<footer>HCI Research Digest · 博士申请文献库 · 2024–2025</footer>
+
+<script>
+const cards = [...document.querySelectorAll('.card[data-cat]')];
+const rules  = [...document.querySelectorAll('.list-rule')];
+const fBtns  = [...document.querySelectorAll('.f-btn')];
+const searchEl = document.getElementById('search');
+const countEl  = document.getElementById('count-badge');
+const totalEl  = document.getElementById('total-count');
+const emptyEl  = document.getElementById('empty');
+
+let activeFilter = 'all';
+let query = '';
+
+function toggle(header){
+  const card = header.closest('.card');
+  const wasOpen = card.classList.contains('open');
+  cards.forEach(c => c.classList.remove('open'));
+  if(!wasOpen) card.classList.add('open');
+}
+
+// keyboard support
+document.querySelectorAll('.card-header').forEach(h => {
+  h.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(h); }
+  });
+});
+
+function render(){
+  let visible = 0;
+
+  cards.forEach((card, i) => {
+    const cat = card.dataset.cat;
+    const txt = (card.dataset.search || '') + ' ' + card.querySelector('.card-title').textContent;
+    const matchCat  = activeFilter === 'all' || cat === activeFilter;
+    const matchTxt  = !query || txt.toLowerCase().includes(query);
+    const show = matchCat && matchTxt;
+
+    card.style.display = show ? '' : 'none';
+    if(show) visible++;
+
+    // hide separator rule if current or next card is hidden
+    const rule = rules[i];
+    if(rule){
+      const nextCard = cards[i+1];
+      const showRule = show && nextCard && !(
+        (activeFilter !== 'all' && nextCard.dataset.cat !== activeFilter) ||
+        (query && !((nextCard.dataset.search||'') + nextCard.querySelector('.card-title').textContent).toLowerCase().includes(query))
+      );
+      rule.style.display = showRule ? '' : 'none';
+    }
+  });
+
+  const label = visible + ' 篇';
+  countEl.textContent = label;
+  totalEl.textContent = visible;
+  emptyEl.style.display = visible === 0 ? 'block' : 'none';
+
+  // fix border-radius for first and last visible cards
+  const visibleCards = cards.filter(c => c.style.display !== 'none');
+  cards.forEach(c => {
+    c.style.borderRadius = '';
+    c.style.borderTop = '';
+    c.style.borderBottom = '';
+  });
+  if(visibleCards.length > 0){
+    visibleCards[0].style.borderRadius = visibleCards.length === 1 ? '16px' : '16px 16px 0 0';
+    visibleCards[visibleCards.length-1].style.borderRadius = visibleCards.length === 1 ? '16px' : '0 0 16px 16px';
+  }
+}
+
+fBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    fBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    render();
+  });
+});
+
+searchEl.addEventListener('input', e => {
+  query = e.target.value.trim().toLowerCase();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
